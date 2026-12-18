@@ -445,11 +445,12 @@ const listingFields={name:'Name',phone:'Phone',address:'Address',stars:'Stars',r
 function sampleListings(){
  const address='72 Sample Lane, Springfield, PA';
  const name='DZO Mechanical Heating and Cooling';
- const phone='(484) 361-2295';
+ // Dec 18: Website shows the main line. Google and Bing show the office line.
+ const phone='(484) 361-2295',office='(484) 454-3346';
  return [
   {place:'Website',name:'DZO Mechanical',phone,address,stars:null,reviewCount:null,lastChecked:'2026-12-18'},
-  {place:'Google',name,phone,address,stars:5,reviewCount:327,lastChecked:'2026-12-18'},
-  {place:'Bing',name,phone,address,stars:3.1,reviewCount:6,lastChecked:'2026-12-16'}
+  {place:'Google',name,phone:office,address,stars:5,reviewCount:327,lastChecked:'2026-12-18'},
+  {place:'Bing',name,phone:office,address,stars:3.1,reviewCount:6,lastChecked:'2026-12-16'}
  ].map(row=>validateListing(row))
 }
 function validateListing(input){
@@ -458,9 +459,9 @@ function validateListing(input){
  const text=(key,max)=>typeof input[key]==='string'?input[key].trim().slice(0,max+1):'';
  const name=text('name',80),address=text('address',150),phone=text('phone',24);
  if(!name||name.length>80||!address||address.length>150)fail('Enter a shop name and address.');
- // Dec 18: the shop line 484-361-2295 is the one real number allowed. Every other phone stays a fictional 555-01xx.
+ // Dec 18: two real numbers are allowed, the main line 484-361-2295 and the office line 484-454-3346. Every other phone stays a fictional 555-01xx.
  const digits=phone.replace(/\D/g,'').replace(/^1/,'');
- if(!/^[+()\d .-]+$/.test(phone)||!(digits==='4843612295'||/^[2-9]\d{2}55501\d{2}$/.test(digits)))fail('Use the shop line (484) 361-2295 or a fictional phone like (610) 555-0191.');
+ if(!/^[+()\d .-]+$/.test(phone)||!(digits==='4843612295'||digits==='4844543346'||/^[2-9]\d{2}55501\d{2}$/.test(digits)))fail('Use a shop line, (484) 361-2295 or (484) 454-3346, or a fictional phone like (610) 555-0191.');
  const optionalNumber=v=>input.place==='Website'||v==null||String(v).trim()===''?null:Number(v);
  const stars=optionalNumber(input.stars),reviewCount=optionalNumber(input.reviewCount);
  if(stars!==null&&!(stars>=0&&stars<=5&&Number.isInteger(stars*10)))fail('Use 0 to 5 stars with at most one decimal place.');
@@ -1501,7 +1502,7 @@ function editListing(place){
    '<label class="intentCheck"><input type="checkbox" name="'+key+'Intentional" '+(reason?'checked':'')+' aria-label="'+label+' different on purpose">Different on purpose</label>'+
    '<div class="reasonBox" '+(reason?'':'hidden')+'>'+input(key+'Reason',label+' reason',reason,'text','maxlength="120" '+(reason?'required':'disabled')+(key==='phone'?' placeholder="Website call tracking"':''))+'</div></div>'
  }).join('');
- pop('Edit '+r.place,form('<p class="hint">Manual entry only. Use the shop line or a fictional 555 number. Saving here never updates a public listing.</p>'+fields+
+ pop('Edit '+r.place,form('<p class="hint">Manual entry only. Use a shop line or a fictional 555 number. Saving here never updates a public listing.</p>'+fields+
   input('lastChecked','Last checked',r.lastChecked,'date','required')+btn('x:listings','Back to listings','link'),'Save listing'),d=>{
    const next={place};
    for(const [key,label] of Object.entries(listingFields)){
